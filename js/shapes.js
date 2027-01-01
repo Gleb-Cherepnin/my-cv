@@ -1,6 +1,6 @@
 // Every figure on the site is the same set of dots. Each builder returns
 // [x, y, z, w, code] per dot, in a box from -1 to 1 with y pointing up.
-//   w    : -1 rigid; 0..1 position along a playable string; 2..3 a string that always rings
+//   w    : -1 rigid; 0..1 position along a playable string; 2..3 a string that always rings; 4..5 rising steam
 //   code : colour index * 10 + dot size
 window.Shapes = (N) => {
   const R = Math.random, TAU = Math.PI * 2;
@@ -74,6 +74,27 @@ window.Shapes = (N) => {
     });
   })();
 
+  // Six plumes over the cup warmer, one per string. The shader makes them rise.
+  const steam = make((i, s) => {
+    const u = R(), w = .02 + u * .07;
+    return [(s - 2.5) * .33 + gauss() * w, 0, (R() - .5) * .3, 4 + u * .999, 1.1 + R() * 1.1];
+  });
+
+  // Latte art seen from above: a milk heart inside six swirling arms of crema.
+  const crema = make((i, s) => {
+    if (i % 12 < 5) {
+      for (;;) {
+        const x = R() * 2.6 - 1.3, y = R() * 2.6 - 1.3, q = x * x + y * y - 1;
+        const v = q * q * q - x * x * y * y * y;
+        if (v > 0 || (v > -.035 && R() < .5) || Math.abs(Math.sin(v * 26)) < .22) continue; // thin lines left by the pour
+        return [x * .44, y * .44 + .02, .02, -1, 11.5];
+      }
+    }
+    if (i % 12 === 5) { const a = R() * TAU, r = 1 + gauss() * .012; return [Math.cos(a) * r, Math.sin(a) * r, .03, -1, 11.7]; } // the rim
+    const r = Math.sqrt(.32 + R() * .58), a = s / 6 * TAU + r * 3.6 + gauss() * .34;
+    return [Math.cos(a) * r, Math.sin(a) * r, 0, -1, (R() < .2 ? 20 : 0) + 1.35];
+  });
+
   const sphere = make((i, s) => {
     if (i % 5 < 3) { // six great circles, one per string
       const a = R() * TAU, t = s * Math.PI / 6, r = 1 + gauss() * .006;
@@ -125,5 +146,5 @@ window.Shapes = (N) => {
     return [(u * 2 - 1) * 1.0, 1 - (s + 1) / 3 + gauss() * .004 * gauge(s), 0, u, 1.5 + gauge(s)];
   });
 
-  return { heroY, TUNNEL, list: [hero, portrait, guitar, sphere, board, tunnel, text('2023'), text('2026'), languages, contacts], scatter };
+  return { heroY, TUNNEL, list: [hero, portrait, guitar, steam, crema, sphere, board, tunnel, text('2023'), text('2026'), languages, contacts], scatter };
 };

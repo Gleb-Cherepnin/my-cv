@@ -17,7 +17,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- plain page: no JS, and print ---------- */
 html:not(.js) .scene { padding: 48px 6vw; }
-html:not(.js) :is(.bar, #neck, #pick, canvas, .anchor.full, .play, .editor, .only-js) { display: none; }
+html:not(.js) :is(.bar, #neck, #pick, canvas, .anchor.full, .play, .editor, .only-js, .coffee) { display: none; }
 html:not(.js) h1, html:not(.js) h2 { font-size: 48px; margin-bottom: 16px; }
 html:not(.js) .list a { display: flex; gap: 16px; }
 
@@ -57,6 +57,29 @@ html:not(.js) .list a { display: flex; gap: 16px; }
 #about { color: var(--cream); }
 #guitar { color: var(--ink); }
 .js #guitar h2 { font-size: clamp(34px, 4.9vw, 88px); }
+
+/* coffee */
+#crema { color: var(--cream); }
+#crema .copy p { font-size: clamp(18px, 1.7vw, 27px); max-width: 30ch; }
+.coffee { color: var(--ink); }
+.js .coffee { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); gap: 3vw; align-items: center; }
+.bench { display: grid; place-items: end center; }
+.machine { position: relative; width: min(100%, 104vh); transform-origin: 60% 71%; }
+.machine svg { display: block; width: 100%; overflow: visible; }
+.js .anchor.steam { position: absolute; left: 14%; width: 72%; top: -38%; height: 46%; }
+.badge { font: 400 54px var(--display); fill: #fff3dc; }
+#flow { transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); }
+#level { transform-box: fill-box; transform-origin: 50% 50%; }
+#brew { position: absolute; left: 60%; top: 35.86%; width: max(5.4%, 44px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; display: grid; place-items: center; }
+#brew::before { content: ""; width: clamp(20px, 62%, 40px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fffdf4, #ffd98a 60%, #f2a93b); box-shadow: 0 0 0 3px #15110f, 0 0 22px 4px #ffd98a; transition: scale .12s; }
+#brew::after { content: ""; position: absolute; inset: 12%; border-radius: 50%; border: 3px solid #ffd98a; animation: call 1.6s ease-out infinite; }
+#brew:active::before, .busy #brew::before { scale: .84; }
+.busy #brew::after { animation: none; opacity: 0; }
+@keyframes call { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+.dive { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; pointer-events: none; display: grid; place-items: center; background: radial-gradient(circle closest-side, #2b140a 58%, #5a2c11 72%, #b8742f 86%, #d99a54 92%, #e9dcc6 93.5%, #fffdf6 97%, #d9ccb7); }
+.dive i { grid-area: 1 / 1; width: 70%; max-width: 460px; aspect-ratio: 1; border-radius: 50%; border: 2px solid #8a4a1c; animation: ripple 2.4s linear infinite; }
+.dive i:nth-child(2) { animation-delay: -.8s; } .dive i:nth-child(3) { animation-delay: -1.6s; }
+@keyframes ripple { from { transform: scale(0); opacity: .9; } to { transform: scale(1); opacity: 0; } }
 
 /* skills */
 .skills { color: var(--cream); }
@@ -175,6 +198,10 @@ html:not(.js) .list a { display: flex; gap: 16px; }
   .copy { gap: 12px; }
   .copy p { font-size: 16px; line-height: 1.42; }
   .js .copy h2, .js #guitar h2 { font-size: clamp(32px, 9.4vw, 64px); }
+  .js .coffee { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); align-items: start; gap: 0; }
+  .bench { height: 100%; place-items: center start; }
+  .machine { width: min(168vw, 92vh); margin-left: calc(50% - min(168vw, 92vh) * .6); }
+  .js .anchor.steam { top: -17%; height: 22%; }
   .js .skills h2 { align-self: start; font-size: 15vw; }
   .js .skills .anchor { margin: 15vw 0 0; }
   .js .code { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -204,14 +231,14 @@ html:not(.js) .list a { display: flex; gap: 16px; }
   #src { max-height: 26vh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .board svg path { animation: none; }
+  .board svg path, #brew::after, .dive i { animation: none; }
   * { transition: none !important; }
 }
 
 /* ---------- Cmd+P gives an ordinary one-column CV ---------- */
 @media print {
   html, body { background: #fff; }
-  .bar, #neck, #pick, #track, canvas, .anchor.full, .play, .editor, .only-js, .link { display: none !important; }
+  .bar, #neck, #pick, #track, canvas, .anchor.full, .play, .editor, .only-js, .link, .js #coffee { display: none !important; }
   .js #stage, .js .scene { position: static !important; display: block !important; visibility: visible !important; overflow: visible; color: #000 !important; }
   .js .scene { padding: 10px 0 !important; break-inside: avoid; }
   .js .scene:not(#skills) > .anchor, .js .scene .split .anchor { display: none; }

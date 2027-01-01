@@ -11,16 +11,21 @@ window.Stage = (canvas, N, shapes) => {
   uniform vec2 rotA, rotB, mouse;
   uniform float amp[6];
   varying vec3 col; varying float al;
+  float puff = 1.;
   const float D = 5.0, F = 2.14451; // camera distance, 1/tan(25deg)
 
   vec3 place(vec4 p, vec3 off, vec3 scl, vec2 r, float tun) {
     vec3 q = p.xyz;
     if (tun > .5) q.z = mod(q.z + flow, ${shapes.TUNNEL}.0) - ${shapes.TUNNEL - 5}.0;
+    if (p.w >= 4.) {
+      float u = fract(p.w + time*.075 + str*.17);
+      q.x += sin(u*7. - time*1.1 + str*2.)*.1*u*calm; q.y = u*2. - 1.; puff = sin(3.14159*u);
+    }
     q *= scl;
     float cy = cos(r.x), sy = sin(r.x), cp = cos(r.y), sp = sin(r.y);
     q = vec3(q.x*cy + q.z*sy, q.y, -q.x*sy + q.z*cy);
     q = vec3(q.x, q.y*cp - q.z*sp, q.y*sp + q.z*cp) + off;
-    if (p.w >= 0.) {
+    if (p.w >= 0. && p.w < 4.) {
       float u = p.w, k = amp[int(str + .5)];
       if (u >= 2.) { u -= 2.; k = .085 * (.6 + .4*sin(time*1.3 + str)) * calm; }
       float pu = 3.14159*u, w = time*(26. + str*5.);
@@ -34,7 +39,8 @@ window.Stage = (canvas, N, shapes) => {
   void main() {
     float late = .55*str/5. + .45*rnd.x;
     float k = clamp(t*1.75 - late*.75, 0., 1.); k = k*k*(3. - 2.*k);
-    vec3 A = place(a, offA, sclA, rotA, tunA), B = place(b, offB, sclB, rotB, tunB);
+    vec3 A = place(a, offA, sclA, rotA, tunA); float pa = puff; puff = 1.;
+    vec3 B = place(b, offB, sclB, rotB, tunB); puff = mix(pa, puff, k);
     vec3 p = mix(A, B, k);
     float burst = sin(3.14159*k) * calm;
     float ang = burst * (1.1 - .18*length(p.xy)) * (.6 + rnd.y*.5);
@@ -49,9 +55,10 @@ window.Stage = (canvas, N, shapes) => {
     p.xy += normalize(d + .0001) * exp(-dot(d, d)*9.) * mForce * rigid * (.16 + .2*rnd.y);
     gl_Position = vec4(p.x*F/asp, p.y*F, (-p.z*1.02 + 4.8), D - p.z);
     float ia = floor(ca/10. + .0001), ib = floor(cb/10. + .0001);
-    gl_PointSize = max(1., min(90., mix((ca - ia*10.)*szA, (cb - ib*10.)*szB, k) * per));
+    float size = mix((ca - ia*10.)*szA, (cb - ib*10.)*szB, k) * per * puff;
+    gl_PointSize = clamp(size, 1., 90.);
     col = mix(cols[int(ia + .5)], cols[3 + int(ib + .5)], k);
-    al = clamp((p.z + 27.)/14., 0., 1.) * smoothstep(4.9, 3.6, p.z);
+    al = clamp((p.z + 27.)/14., 0., 1.) * smoothstep(4.9, 3.6, p.z) * smoothstep(0., .35, size);
   }`;
   const FS = `
   precision mediump float; varying vec3 col; varying float al;
