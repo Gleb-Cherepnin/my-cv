@@ -210,6 +210,23 @@
     </div>
   </section>
 
+  <section class="scene solo" id="solo" data-fx="fly">
+    <div class="desk">
+      <div class="copy">
+        <h2 data-l data-i="soloT">Play a solo</h2>
+        <p data-b class="by-hand" data-i="soloP">Click the frets, drag along a string to slide, across to strum. Or play on the keyboard: the letters are on the neck.</p>
+        <p data-b class="by-touch" data-i="soloM">Tap the frets, drag along a string to slide, across to strum.</p>
+      </div>
+      <div class="knobs" data-b>
+        <label><span data-i="drive">Overdrive</span><input id="drive" type="range" min="0" max="100"><output></output></label>
+        <label><span data-i="room">Reverb</span><input id="room" type="range" min="0" max="100"><output></output></label>
+        <div class="pos"><button id="down" type="button" aria-label="Lower frets">←</button><output id="pos"></output><button id="up" type="button" aria-label="Higher frets">→</button></div>
+        <output id="note" aria-live="off"></output>
+      </div>
+    </div>
+    <div class="fretboard" data-b><div class="anchor full"></div><div id="frets" role="application" aria-label="Guitar neck, 24 frets"></div></div>
+  </section>
+
 </main>
 
 <nav id="neck" aria-label="Sections"></nav>
@@ -219,6 +236,7 @@
 <script src="js/portrait.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/sound.js"></script>
+<script src="js/fretboard.js"></script>
 <script src="js/shapes.js"></script>
 <script src="js/gl.js"></script>
 <script src="js/game.js"></script>

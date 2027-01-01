@@ -41,36 +41,58 @@ window.Shapes = (N) => {
     const x = c.getContext('2d', { willReadFrequently: true }); draw(x);
     const d = x.getImageData(0, 0, w, h).data, pts = [];
     for (let i = 0; i < w * h; i++) if (d[i * 4 + 3] > 128)
-      pts.push([i % w, i / w | 0, d[i * 4] > 128 ? 0 : d[i * 4 + 1] > 128 ? 2 : 1]);
+      pts.push([i % w, i / w | 0, d[i * 4] > 128 ? 0 : d[i * 4 + 1] > 128 ? 2 : d[i * 4 + 2] > 128 ? 3 : 1]);
     return pts;
   }
 
+  // An ESP V: black, violet pinstripes, shark-fin inlays. Drawn in the
+  // coordinates of a 700 px photo with the neck pointing right, then tilted.
   const guitar = (() => {
-    const S = 800, RED = '#f00', DARK = '#000', LIGHT = '#0f0';
+    const S = 1100, K = 1 / 292, TILT = -.9, CX = 350, CY = 365, DX = .15, DY = -.01;
+    const VIOLET = '#f00', BLACK = '#000', SILVER = '#0f0', SMOKE = '#00f'; // smoke: half silver, half black
+    const fret = n => 185 + 405 * 2 ** (-n / 12);
     const pts = sample(S, S, g => {
-      g.translate(S / 2, S / 2); g.scale(S / 2 * .97, S / 2 * .97); g.rotate(.62);
+      g.translate(S / 2 * (1 + DX), S / 2 * (1 + DY)); g.scale(S / 2 * K, S / 2 * K); g.rotate(TILT); g.translate(-CX, -CY);
+      g.lineJoin = 'miter'; g.miterLimit = 12;
       const fill = (c, p) => { g.fillStyle = c; g.fill(new Path2D(p)); };
-      const box = (c, x, y, w, h, r = .01) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-      fill(RED, 'M-.07 .24C-.1 .28-.15 .25-.18 .15C-.21 .04-.33 .07-.32 .21C-.31 .36-.23 .43-.27 .55C-.32 .67-.4 .72-.38 .84C-.35 1-.14 .99 0 .99C.18 1 .37 .98 .38 .82C.39 .69 .27 .64 .25 .54C.23 .44 .31 .38 .3 .27C.29 .17 .2 .16 .175 .24C.15 .31 .1 .31 .07 .27Z');
-      fill(LIGHT, 'M-.06 .3C-.16 .33-.2 .28-.22 .24C-.24 .34-.16 .42-.17 .53C-.17 .62-.15 .7-.07 .71C.05 .72 .1 .74 .2 .83C.28 .86 .32 .78 .27 .71C.19 .62 .18 .5 .2 .42C.22 .36 .22 .3 .17 .33C.12 .37 .09 .35 .06 .32Z');
-      fill(DARK, 'M-.036-.7L-.075-.79C-.1-.86-.09-.99-.02-.99C.06-.99 .07-.9 .036-.82L.036-.7Z');
-      box(DARK, -.036, -.72, .072, 1.07);
-      g.fillStyle = LIGHT;
-      for (let f = 0, y = -.7, d = .1; f < 15; f++) { g.fillRect(-.036, y, .072, .007); y += d; d *= .935; }
-      for (let i = 0; i < 6; i++) box(RED, -.125, -.945 + i * .034, .03, .02);
-      box(DARK, -.085, .4, .17, .045, .02); box(DARK, -.085, .5, .17, .045, .02); box(DARK, -.085, .6, .17, .045, .02);
-      box(DARK, -.075, .72, .15, .07);
-      for (const [x, y] of [[.15, .6], [.2, .68], [.25, .76]]) { g.fillStyle = DARK; g.beginPath(); g.arc(x, y, .026, 0, TAU); g.fill(); }
-    });
-    return make((i, s) => {
-      if (i % 9 === 0) { // the six strings keep running past the headstock
-        const u = R(), a = .62, t = u * 2.2 - 1.45, o = (s - 2.5) * .0105, k = .97;
-        const px = o, py = t; // guitar space, y down
-        return [(px * Math.cos(a) - py * Math.sin(a)) * k, -(px * Math.sin(a) + py * Math.cos(a)) * k, .13, -1, 21.1];
+      const line = (c, w, p) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(new Path2D(p)); };
+      const dot = (c, x, y, r) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
+      // body: bevelled edge, black top, two nested pinstripes
+      fill(SMOKE, 'M5 222L150 282Q250 324 300 351L336 355V387L300 395Q268 419 200 447L105 481L147 358Q149 347 139 338Z');
+      fill(BLACK, 'M40 246L150 292Q246 332 298 357L336 359V384L298 389Q262 411 196 437L122 466L159 358Q162 346 150 335Z');
+      line(VIOLET, 5.5, 'M292 362Q240 339 150 301L66 264L158 339Q169 349 165 362L134 454L200 427Q262 402 292 385');
+      line(VIOLET, 3.5, 'M268 364Q228 346 166 320L112 295L170 342Q181 352 177 366L155 435L204 413Q246 396 268 385');
+      // pickup, tremolo with its arm, volume knob
+      line(SMOKE, 3, 'M222 350H258V390H222Z');
+      fill(SILVER, 'M176 350H194V392H176Z'); line(BLACK, 2, 'M185 350V392');
+      line(SILVER, 4, 'M188 394Q226 432 292 408'); dot(SILVER, 208, 414, 8); dot(BLACK, 208, 414, 4);
+      // neck, frets, inlays
+      fill(BLACK, 'M284 354H596V388H284Z');
+      for (let n = 1; n <= 24; n++) line(SMOKE, 1.5, `M${fret(n)} 355V387`);
+      for (const n of [1, 3, 5, 7, 9, 12, 15, 17, 19, 21, 24]) {
+        const l = fret(n) + 2, r = fret(n - 1) - 2;
+        fill(VIOLET, `M${l} 384H${r}V358Z`);
       }
-      const [x, y, c] = pts[R() * pts.length | 0];
-      const z = c === 0 ? (R() - .5) * .2 : c === 2 ? .105 : .12;
-      return [x / S * 2 - 1, 1 - y / S * 2, z, -1, c * 10 + 1.35];
+      line(SILVER, 2.5, 'M284 354H594M284 388H594'); line(SILVER, 6, 'M594 353V389');
+      // headstock
+      for (let i = 0; i < 6; i++) dot(SILVER, 621 + i * 11.5, 333 + i * 7.6, 5.5);
+      fill(SMOKE, 'M596 354L612 331L697 388L627 409L596 389Z');
+      fill(BLACK, 'M597 357L613 336L688 387L627 405L597 387Z');
+      g.fillStyle = VIOLET; g.font = 'italic 900 21px "Arial Black",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('ESP', 634, 383);
+    });
+    const c = Math.cos(TILT), n = Math.sin(TILT), paint = pts.filter(p => p[2] !== 1);
+    const fat = Math.sqrt(78000 / N), base = N * .56, top = N * .955;
+    return make((i, s) => { // dots draw in order: solid black first, then the paint, strings last
+      if (i >= top) {
+        const u = R(), x = (186 + u * 408 - CX) * K, y = (358 + s * 5 + u * (s * -1.1 + 3) - CY) * K;
+        return [x * c - y * n + DX, -(x * n + y * c + DY), .115, -1, 20.9];
+      }
+      const black = i < base, from = black ? pts : paint, k = black ? i / base : (i - base) / (top - base);
+      const [x, y, kind] = from[Math.min(from.length - 1, (k + R() * .002) * from.length | 0)];
+      const px = x / S * 2 - 1, py = 1 - y / S * 2;
+      if (black) return [px, py, i % 4 ? .09 : .09 - R() * .13, -1, 10 + 2.9 * fat];
+      return [px, py, .1, -1, kind === 0 ? 1.7 * fat : kind === 2 || R() < .5 ? 20 + 1.5 * fat : 10 + 1.5 * fat];
     });
   })();
 
@@ -146,5 +168,11 @@ window.Shapes = (N) => {
     return [(u * 2 - 1) * 1.0, 1 - (s + 1) / 3 + gauss() * .004 * gauge(s), 0, u, 1.5 + gauge(s)];
   });
 
-  return { heroY, TUNNEL, list: [hero, portrait, guitar, steam, crema, sphere, board, tunnel, text('2023'), text('2026'), languages, contacts], scatter };
+  // The strings of the playable neck: thick E at the bottom, as in tabs.
+  const solo = make((i, s) => {
+    const u = R();
+    return [u * 2 - 1, -1 + (s + .5) / 3 + gauss() * .007 * gauge(s), 0, u, 1.1 + gauge(s) * .8];
+  });
+
+  return { heroY, TUNNEL, list: [hero, portrait, guitar, steam, crema, sphere, board, tunnel, text('2023'), text('2026'), languages, contacts, solo], scatter };
 };

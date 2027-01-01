@@ -6,20 +6,21 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
   const RED = '#e5391f', CREAM = '#fff3dc', INK = '#15110f', GOLD = '#f2a93b', BLUE = '#0f5fa8', GREEN = '#9fd8c3', PINK = '#f4b8ae', WINE = '#5c1020', SHOT = '#2b140a';
 
-  // One row per scene: ground, text colour, three dot colours, hold length in screens, chord (frets)
+  // One row per scene: ground, text colour, three dot colours, hold length in screens, a short lick (MIDI notes)
   const SCENES = [
-    { bg: RED, ink: CREAM, dots: [INK, INK, INK], hold: .35, chord: [0, 2, 2, 0, 0, 0], kind: 'stretch' },
-    { bg: INK, ink: CREAM, dots: [CREAM, RED, CREAM], hold: .5, chord: [-1, 0, 2, 2, 1, 0], kind: 'fit', sway: .32 },
-    { bg: GOLD, ink: INK, dots: [RED, INK, CREAM], hold: .5, chord: [3, 2, 0, 0, 0, 3], kind: 'fit', sway: .6 },
-    { bg: CREAM, ink: INK, dots: ['#c79a6b', INK, INK], hold: 2.6, chord: [0, 2, 2, 1, 0, 0], kind: 'stretch' },
-    { bg: SHOT, ink: CREAM, dots: ['#c8823a', CREAM, '#8a4a1c'], hold: .6, chord: [-1, 0, 2, 2, 2, 0], kind: 'fit', sway: .3, grow: .9 },
-    { bg: BLUE, ink: CREAM, dots: [CREAM, GOLD, CREAM], hold: .9, chord: [-1, 3, 2, 0, 1, 0], kind: 'fit', grow: .86 },
-    { bg: GREEN, ink: INK, dots: [INK, RED, INK], hold: .7, chord: [-1, -1, 0, 2, 3, 2], kind: 'fit' },
-    { bg: INK, ink: CREAM, dots: [CREAM, RED, GOLD], hold: 3.3, chord: [0, 2, 2, 1, 0, 0], kind: 'tunnel' },
-    { bg: PINK, ink: INK, dots: [INK, RED, INK], hold: .4, chord: [-1, 0, 2, 2, 2, 0], kind: 'fit', grow: .92, sway: .3 },
-    { bg: GOLD, ink: INK, dots: [INK, RED, INK], hold: .4, chord: [-1, 2, 4, 4, 4, 2], kind: 'fit', grow: .92, sway: .3 },
-    { bg: WINE, ink: CREAM, dots: [GOLD, CREAM, GOLD], hold: .5, chord: [3, 2, 0, 0, 0, 3], kind: 'stretch' },
-    { bg: RED, ink: CREAM, dots: [INK, INK, INK], hold: .3, chord: [0, 2, 2, 0, 0, 0], kind: 'stretch' }
+    { bg: RED, ink: CREAM, dots: [INK, INK, INK], hold: .35, lick: [71, 74, 76], kind: 'stretch' },
+    { bg: INK, ink: CREAM, dots: [CREAM, RED, CREAM], hold: .5, lick: [64, 67, 69], kind: 'fit', sway: .32 },
+    { bg: GOLD, ink: INK, dots: ['#b81fa6', INK, '#d8d2da'], hold: .5, lick: [69, 71, 74], kind: 'fit', sway: .6 },
+    { bg: CREAM, ink: INK, dots: ['#c79a6b', INK, INK], hold: 2.6, lick: [67, 69, 71], kind: 'stretch' },
+    { bg: SHOT, ink: CREAM, dots: ['#c8823a', CREAM, '#8a4a1c'], hold: .6, lick: [71, 69, 67], kind: 'fit', sway: .3, grow: .9 },
+    { bg: BLUE, ink: CREAM, dots: [CREAM, GOLD, CREAM], hold: .9, lick: [69, 71, 74], kind: 'fit', grow: .86 },
+    { bg: GREEN, ink: INK, dots: [INK, RED, INK], hold: .7, lick: [74, 71, 69], kind: 'fit' },
+    { bg: INK, ink: CREAM, dots: [CREAM, RED, GOLD], hold: 3.3, lick: [76, 74, 71], kind: 'tunnel' },
+    { bg: PINK, ink: INK, dots: [INK, RED, INK], hold: .4, lick: [71, 74, 76], kind: 'fit', grow: .92, sway: .3 },
+    { bg: GOLD, ink: INK, dots: [INK, RED, INK], hold: .4, lick: [74, 76, 79], kind: 'fit', grow: .92, sway: .3 },
+    { bg: WINE, ink: CREAM, dots: [GOLD, CREAM, GOLD], hold: .5, lick: [79, 76, 74], kind: 'stretch' },
+    { bg: RED, ink: CREAM, dots: [INK, INK, INK], hold: .3, lick: [71, 74, 76], kind: 'stretch' },
+    { bg: '#4a1463', ink: CREAM, dots: ['#e9e4ec', INK, INK], hold: .1, lick: [74, 76], kind: 'stretch' }
   ];
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
   const els = $$('.scene');
@@ -61,7 +62,7 @@
     SCENES.forEach(s => { s.letters = $$('.w i', s.el); s.blocks = $$('[data-b]', s.el); });
     frets.forEach((b, i) => { b.firstChild.textContent = words.nav[i]; b.setAttribute('aria-label', words.nav[i]); });
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
-    Game.words(words);
+    Game.words(words); Fretboard.words(words);
     $('#brew').setAttribute('aria-label', words.brew);
     try { localStorage.lang = l; } catch { }
     dirty = true;
@@ -125,7 +126,7 @@
         else s.sz *= clamp(s.r / 330, .62, 1.5);
       }
     }
-    C.sz0 = C.sz;
+    C.sz0 = C.sz; Fretboard.place();
     const m = $('.machine');
     bench = { w: m.offsetWidth, x: m.offsetLeft, y: m.offsetTop };
     for (let e = m.offsetParent; e && e !== C.el; e = e.offsetParent) { bench.x += e.offsetLeft; bench.y += e.offsetTop; }
@@ -174,7 +175,7 @@
     if (auto.t >= 1) auto = null;
     scrollTo(0, p / total * (root.scrollHeight - innerHeight));
   }
-  $('#brew').onclick = () => { Sound.pluck(5, .5, 12); brew(); };
+  $('#brew').onclick = () => { Sound.pluck(5, .5); brew(); };
   // Nobody should be left standing halfway between two scenes.
   function settle(now) {
     if (snapped || touching || now - lastMove < 170) return;
@@ -195,6 +196,8 @@
   }
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.type === 'range' && e.key.startsWith('Arrow')) return;
+    if (cur.id === 'solo' && Fretboard.key(e)) return;
     if (e.key >= '1' && e.key <= '6') return pluck(+e.key - 1, .9);
     const onControl = e.target.closest?.('button,a,pre');
     const d = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !onControl && !e.shiftKey) ? 1
@@ -234,9 +237,11 @@
   addEventListener('touchend', () => { mouse.px = null; mouse.f = 0; mouse.x = -9; }, { passive: true });
   document.addEventListener('pointerleave', () => { mouse.px = null; mouse.f = 0; root.classList.remove('picking'); });
   $$('.list a').forEach((a, i) => { for (const ev of ['pointerenter', 'focus']) a.addEventListener(ev, () => pluck(i, .8)); });
+  Fretboard.hit = s => { amp[s] = .03; };
+  Fretboard.wake = () => { if (!Sound.on) { Sound.toggle(); $('#sound').setAttribute('aria-pressed', true); } }; // touching the neck is asking for sound
   $('#sound').onclick = e => {
     const on = Sound.toggle(); e.currentTarget.setAttribute('aria-pressed', on);
-    if (on) { Sound.strum(cur.chord, .6); amp.fill(.12); }
+    if (on) { Sound.lick(cur.lick); amp.fill(.12); }
   };
 
   /* ---------- skills ride on the sphere ---------- */
@@ -311,11 +316,11 @@
     held = t === 0 || !n;
     const near = !held && t > .5 ? n : s;
     if (near !== cur || dirty) {
-      if (near !== cur) { cur = near; if (Math.abs(vel) < 9) Sound.strum(cur.chord); for (let i = 0; i < 6; i++) amp[i] = Math.max(amp[i], .07); }
+      if (near !== cur) { cur = near; if (Math.abs(vel) < 9) Sound.lick(cur.lick); for (let i = 0; i < 6; i++) amp[i] = Math.max(amp[i], .07); }
       root.classList.toggle('at-hero', cur.i === 0);
       $('meta[name=theme-color]').content = cur.bg;
       frets.forEach((b, i) => i === cur.i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
-      $('#strings').classList.toggle('front', cur.i === 0);
+      $('#strings').classList.toggle('front', cur.i === 0 || cur.id === 'solo');
     }
 
     const ink = s === C && cur === C && brewed > .62 ? CREAM : cur.ink; // the controls stay readable inside the cup
