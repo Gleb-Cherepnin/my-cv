@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gleb Cherepnin, Frontend Developer</title>
+<meta name="description" content="Gleb Cherepnin, frontend developer from Karaganda, Kazakhstan. An interactive CV strung on six guitar strings you can actually play.">
+<meta name="theme-color" content="#e5391f">
+<meta property="og:title" content="Gleb Cherepnin, Frontend Developer">
+<meta property="og:description" content="A CV strung on six guitar strings you can actually play.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 30C10 26 2 14 3 7 4 2 28 2 29 7 30 14 22 26 16 30Z' fill='%23e5391f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<canvas id="paint" aria-hidden="true"></canvas>
+<canvas id="strings" aria-hidden="true"></canvas>
+
+<header class="bar">
+  <a class="brand" href="#hero" data-i="name">Gleb Cherepnin</a>
+  <div class="tools">
+    <button id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path class="w" d="M16 8c2 2 2 6 0 8M19 5c4 4 4 10 0 14"/></svg><span data-i="sound">Sound</span></button>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="stage">
+
+  <section class="scene hero" id="hero" data-fx="fly">
+    <div class="anchor full"></div>
+    <h1><span data-l data-i="first">Gleb</span><span data-l data-i="last">Cherepnin</span></h1>
+    <div class="under">
+      <p class="role" data-b data-i="role">Frontend Developer</p>
+      <p data-b data-i="place">Karaganda, Kazakhstan</p>
+      <p class="hint only-js" data-b data-i="hint">Turn on the sound and run across the strings, or press keys 1 to 6. Scroll to go on.</p>
+    </div>
+  </section>
+
+  <section class="scene split" id="about" data-fx="pluck">
+    <div class="copy">
+      <h2 data-l data-i="aboutT">About me</h2>
+      <p data-b data-i="about1">Frontend Developer with about 2 years of experience. I've worked with Telegram bots, websites and web applications, and built several small projects of my own to sharpen my skills through practice.</p>
+      <p data-b data-i="about2">Right now I'm actively learning new programming languages: my goal is to master 5 of them. I'm also planning to complete the RS School course and land a job as a developer.</p>
+    </div>
+    <div class="anchor"></div>
+  </section>
+
+  <section class="scene split flip" id="guitar" data-fx="flip">
+    <div class="anchor"></div>
+    <div class="copy">
+      <h2 data-l data-i="guitarT">Electric is my favorite</h2>
+      <p data-b data-i="guitar1">I play guitar: bass, electric and acoustic. I love catching the vibe of life and enjoy sitting down and writing code.</p>
+      <p data-b data-i="guitar2">And I can't get through a day without a couple of cups of coffee.</p>
+    </div>
+  </section>
+
+  <section class="scene skills" id="skills" data-fx="fly">
+    <h2 data-l data-i="skillsT">Skills</h2>
+    <div class="anchor"><ul id="orbit">
+      <li>HTML5</li><li>CSS3</li><li>JavaScript</li><li>TypeScript</li><li>Sass</li><li>Less</li><li>Git</li><li>MongoDB</li><li>Docker</li><li>Figma</li><li>JSON</li><li>BEM</li><li>Stylus</li>
+    </ul></div>
+  </section>
+
+  <section class="scene code" id="code" data-fx="pluck">
+    <div class="play">
+      <div class="anchor board" id="board" role="group" aria-label="Tic-tac-toe"></div>
+    </div>
+    <div class="copy">
+      <h2 data-l data-i="codeT">Code</h2>
+      <p data-b data-i="codeP">My Codewars kata checks a tic-tac-toe board. Make a move: this exact function is refereeing the game.</p>
+      <div data-b class="editor"><pre id="src" tabindex="0"></pre>
+        <div class="verdict"><output id="verdict">isSolved(board) → -1</output><button type="button" id="again" data-i="again">New game</button></div></div>
+      <a data-b class="link" href="https://www.codewars.com/kata/525caa5c1bf619d28c000335/train/javascript" target="_blank" rel="noopener" data-i="kata">Open the kata on Codewars</a>
+    </div>
+  </section>
+
+  <section class="scene projects" id="projects" data-fx="fly">
+    <h2 data-l data-i="projectsT">Projects</h2>
+    <article class="card">
+      <img src="img/player.webp" width="1280" height="800" alt="Music player with a vinyl record and a Nirvana track list">
+      <div><h3 data-i="p1">Music Player</h3><p>HTML, CSS, JavaScript</p>
+      <nav><a href="https://celadon-starship-15b152.netlify.app" target="_blank" rel="noopener" data-i="demo">Live demo</a><a href="https://github.com/Gleb-Cherepnin/My-Player" target="_blank" rel="noopener">GitHub</a></nav></div>
+    </article>
+    <article class="card">
+      <img src="img/weather.webp" width="1280" height="800" alt="Weather app with a city search">
+      <div><h3 data-i="p2">Weather</h3><p>HTML, CSS, JavaScript, REST API</p>
+      <nav><a href="https://calm-longma-7a7ecc.netlify.app" target="_blank" rel="noopener" data-i="demo">Live demo</a><a href="https://github.com/Gleb-Cherepnin/weather" target="_blank" rel="noopener">GitHub</a></nav></div>
+    </article>
+    <article class="card">
+      <img src="img/g2048.webp" width="1280" height="800" alt="2048 game board in the middle of a game">
+      <div><h3 data-i="p3">2048 Game</h3><p>HTML, CSS, JavaScript</p>
+      <nav><a href="https://glittering-praline-78d68d.netlify.app" target="_blank" rel="noopener" data-i="demo">Live demo</a></nav></div>
+    </article>
+    <article class="card">
+      <img src="img/chess.webp" width="1280" height="800" alt="Chess board at the start of a game">
+      <div><h3 data-i="p4">Chess</h3><p>HTML, CSS, JavaScript</p>
+      <nav><a href="https://quiet-tarsier-e6fe15.netlify.app" target="_blank" rel="noopener" data-i="demo">Live demo</a></nav></div>
+    </article>
+  </section>
+
+  <section class="scene year" id="education" data-fx="flip">
+    <div class="anchor"></div>
+    <div class="copy">
+      <h2 data-l data-i="eduT">Education</h2>
+      <p data-b><b data-i="school1">Secondary School No. 5</b><span data-i="spec1">General secondary education</span><span>2015 – 2023</span></p>
+    </div>
+  </section>
+
+  <section class="scene year" id="college" data-fx="pluck">
+    <div class="anchor"></div>
+    <div class="copy">
+      <h2 data-l data-i="spec2">Web design &amp; programming</h2>
+      <p data-b><b data-i="school2">Zh. K. Bukenov Karaganda Higher College</b><span>2023 – 2026</span></p>
+    </div>
+  </section>
+
+  <section class="scene langs" id="languages" data-fx="pluck">
+    <h2 class="sr" data-i="langsT">Languages</h2>
+    <div class="anchor full"></div>
+    <div class="row"><h3 data-l data-i="russian">Russian</h3><p data-b data-i="native">Native: all six strings ring</p></div>
+    <div class="row"><h3 data-l data-i="english">English</h3><p data-b data-i="b1">Intermediate (B1): three of six</p></div>
+  </section>
+
+  <section class="scene contacts" id="contacts" data-fx="flip">
+    <h2 data-l data-i="contactsT">Contacts</h2>
+    <div class="list">
+      <div class="anchor full"></div>
+      <a data-b href="https://t.me/immortal_sh" target="_blank" rel="noopener"><b>Telegram</b><span>@immortal_sh</span></a>
+      <a data-b href="https://wa.me/77024438722" target="_blank" rel="noopener"><b>WhatsApp</b><span>+7 702 443 87 22</span></a>
+      <a data-b href="mailto:gglebasemil@gmail.com"><b>Email</b><span>gglebasemil@gmail.com</span></a>
+      <a data-b href="https://github.com/Gleb-Cherepnin" target="_blank" rel="noopener"><b>GitHub</b><span>Gleb-Cherepnin</span></a>
+      <a data-b href="https://discord.com/users/1092451561470435378" target="_blank" rel="noopener"><b>Discord</b><span>glebubs228</span></a>
+      <a data-b href="https://rs.school/courses/short-track" target="_blank" rel="noopener"><b>RS School</b><span data-i="course">Short track course</span></a>
+    </div>
+  </section>
+
+</main>
+
+<nav id="neck" aria-label="Sections"></nav>
+<div id="track" aria-hidden="true"></div>
+<div id="pick" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 30C10 26 2 14 3 7 4 2 28 2 29 7 30 14 22 26 16 30Z"/></svg></div>
+
+<script src="js/portrait.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
