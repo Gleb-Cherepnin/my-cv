@@ -21,10 +21,13 @@ window.RU = {
   langsT: 'Языки', russian: 'Русский', native: 'Родной: звучат все шесть струн',
   english: 'Английский', b1: 'Средний (B1): три из шести',
   contactsT: 'Контакты', course: 'Курс Short track',
-  nav: ['Старт', 'Обо мне', 'Гитара', 'Кофе', 'Обожаю', 'Скиллы', 'Код', 'Проекты', 'Школа', 'Колледж', 'Языки', 'Контакты'],
+  nav: ['Старт', 'Обо мне', 'Гитара', 'Кофе', 'Обожаю', 'Скиллы', 'Код', 'Проекты', 'Школа', 'Колледж', 'Языки', 'Контакты', 'Соло'],
+  soloT: 'Сыграй соло', soloP: 'Жми на лады, веди вдоль струны для слайда, поперёк для перебора. Или играй на клавиатуре: буквы подписаны на грифе.',
+  soloM: 'Жми на лады, веди вдоль струны для слайда, поперёк для перебора.',
+  drive: 'Перегруз', room: 'Ревер', fret: 'лад', frets: 'Лады', openS: 'открытая струна',
   win: 'ты выиграл', lose: 'бот выиграл', draw: 'ничья', cell: 'Клетка'
 };
 window.EN = {
-  nav: ['Start', 'About me', 'Guitar', 'Coffee', 'Love it', 'Skills', 'Code', 'Projects', 'School', 'College', 'Languages', 'Contacts'],
-  win: 'you win', lose: 'the bot wins', draw: 'a draw', brew: 'Make an espresso', cell: 'Cell'
+  nav: ['Start', 'About me', 'Guitar', 'Coffee', 'Love it', 'Skills', 'Code', 'Projects', 'School', 'College', 'Languages', 'Contacts', 'Solo'],
+  win: 'you win', lose: 'the bot wins', draw: 'a draw', brew: 'Make an espresso', fret: 'fret', frets: 'Frets', openS: 'open string', cell: 'Cell'
 };

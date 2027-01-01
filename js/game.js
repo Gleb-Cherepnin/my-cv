@@ -57,7 +57,7 @@ window.Game = (() => {
   }
   function put(i, who) {
     b[i] = who; cells[i].innerHTML = MARK[who];
-    Sound.pluck(i % 6, .6, who === 1 ? 7 : 3);
+    Sound.pluck(i % 6, .6, who === 1 ? 12 : 0);
     return show();
   }
   function bot() {
