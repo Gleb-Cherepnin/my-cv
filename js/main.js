@@ -4,13 +4,15 @@
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const smooth = v => (v = clamp(v), v * v * (3 - 2 * v));
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
-  const RED = '#e5391f', CREAM = '#fff3dc', INK = '#15110f', GOLD = '#f2a93b', BLUE = '#0f5fa8', GREEN = '#9fd8c3', PINK = '#f4b8ae', WINE = '#5c1020';
+  const RED = '#e5391f', CREAM = '#fff3dc', INK = '#15110f', GOLD = '#f2a93b', BLUE = '#0f5fa8', GREEN = '#9fd8c3', PINK = '#f4b8ae', WINE = '#5c1020', SHOT = '#2b140a';
 
   // One row per scene: ground, text colour, three dot colours, hold length in screens, chord (frets)
   const SCENES = [
     { bg: RED, ink: CREAM, dots: [INK, INK, INK], hold: .35, chord: [0, 2, 2, 0, 0, 0], kind: 'stretch' },
     { bg: INK, ink: CREAM, dots: [CREAM, RED, CREAM], hold: .5, chord: [-1, 0, 2, 2, 1, 0], kind: 'fit', sway: .32 },
     { bg: GOLD, ink: INK, dots: [RED, INK, CREAM], hold: .5, chord: [3, 2, 0, 0, 0, 3], kind: 'fit', sway: .6 },
+    { bg: CREAM, ink: INK, dots: ['#c79a6b', INK, INK], hold: 2.6, chord: [0, 2, 2, 1, 0, 0], kind: 'stretch' },
+    { bg: SHOT, ink: CREAM, dots: ['#c8823a', CREAM, '#8a4a1c'], hold: .6, chord: [-1, 0, 2, 2, 2, 0], kind: 'fit', sway: .3, grow: .9 },
     { bg: BLUE, ink: CREAM, dots: [CREAM, GOLD, CREAM], hold: .9, chord: [-1, 3, 2, 0, 1, 0], kind: 'fit', grow: .86 },
     { bg: GREEN, ink: INK, dots: [INK, RED, INK], hold: .7, chord: [-1, -1, 0, 2, 3, 2], kind: 'fit' },
     { bg: INK, ink: CREAM, dots: [CREAM, RED, GOLD], hold: 3.3, chord: [0, 2, 2, 1, 0, 0], kind: 'tunnel' },
@@ -23,11 +25,11 @@
   const els = $$('.scene');
   let total = 0;
   SCENES.forEach((s, i) => {
-    Object.assign(s, { i, el: els[i], fx: els[i].dataset.fx, cols: s.dots.flatMap(rgb), start: total, end: total + s.hold, anchor: $('.anchor', els[i]) });
+    Object.assign(s, { i, id: els[i].id, el: els[i], fx: els[i].dataset.fx, cols: s.dots.flatMap(rgb), start: total, end: total + s.hold, anchor: $('.anchor', els[i]) });
     total = s.end + 1;
   });
   total -= 1;
-  const P = SCENES[5], cards = $$('.card');
+  const by = id => SCENES.find(s => s.id === id), P = by('projects'), C = by('coffee'), cards = $$('.card');
   const cardAt = j => P.start + .15 + j; // scroll position where project j is in front
 
   /* ---------- language, and headings cut into letters ---------- */
@@ -38,7 +40,7 @@
   neck.append(run);
   const frets = SCENES.map((s, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.append(document.createElement('span'));
-    b.onclick = () => go(i === 5 ? cardAt(0) : s.start + (i ? .05 : 0)); neck.append(b); return b;
+    b.onclick = () => go(s === P ? cardAt(0) : s.start + (i ? .05 : 0)); neck.append(b); return b;
   });
   function split(el) {
     const txt = el.textContent; el.textContent = '';
@@ -60,6 +62,7 @@
     frets.forEach((b, i) => { b.firstChild.textContent = words.nav[i]; b.setAttribute('aria-label', words.nav[i]); });
     $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
     Game.words(words);
+    $('#brew').setAttribute('aria-label', words.brew);
     try { localStorage.lang = l; } catch { }
     dirty = true;
   }
@@ -99,7 +102,7 @@
   const shapes = window.Shapes(N), stage = window.Stage($('#strings'), N, shapes);
   const paint = $('#paint'), pc = paint.getContext('2d');
   const WORLD = 2 * 5 * Math.tan(25 * Math.PI / 180); // height of the view at z = 0
-  let W, H, dpr = Math.min(devicePixelRatio || 1, 2), unit;
+  let bench, W, H, dpr = Math.min(devicePixelRatio || 1, 2), unit;
   function layout() {
     W = innerWidth; H = innerHeight; unit = WORLD / H;
     paint.width = W * dpr; paint.height = H * dpr;
@@ -115,13 +118,17 @@
       s.off = [(s.cx - W / 2) * unit, (H / 2 - s.cy) * unit, 0];
       if (s.kind === 'stretch') s.scl = [w / 2 * unit, h / 2 * unit, 1];
       else {
-        const text = s.i === 6 || s.i === 7;
+        const text = s.id === 'education' || s.id === 'college';
         s.r = (text ? Math.min(w / 2, h / 2 / .36) : Math.min(w, h) / 2) * (s.grow || 1);
         s.scl = Array(3).fill(s.r * unit);
         if (s.i === 1) s.sz = s.r * 2 / 160 * dpr * 1.12; // halftone dots touch at full light
         else s.sz *= clamp(s.r / 330, .62, 1.5);
       }
     }
+    C.sz0 = C.sz;
+    const m = $('.machine');
+    bench = { w: m.offsetWidth, x: m.offsetLeft, y: m.offsetTop };
+    for (let e = m.offsetParent; e && e !== C.el; e = e.offsetParent) { bench.x += e.offsetLeft; bench.y += e.offsetTop; }
     dirty = true;
   }
 
@@ -131,7 +138,7 @@
     pc.fillStyle = a.bg; pc.fillRect(0, 0, w, h);
     if (t <= 0) return;
     pc.fillStyle = b.bg;
-    if (t >= 1) return pc.fillRect(0, 0, w, h);
+    if (t >= 1 || a === C) return pc.fillRect(0, 0, w, h); // out of the cup we are already inside the coffee
     if (!calm) { pc.globalAlpha = t; pc.fillRect(0, 0, w, h); pc.globalAlpha = 1; return; }
     const up = b.i % 3 === 2, L = up ? h : w, B = (up ? w : h) / 6;
     for (let s = 0; s < 6; s++) {
@@ -144,14 +151,30 @@
   }
 
   /* ---------- scrolling ---------- */
-  let target = 0, pos = 0, vel = 0, dir = 1, lastMove = 0, touching = false, snapped = true;
+  let auto = null, target = 0, pos = 0, vel = 0, dir = 1, lastMove = 0, touching = false, snapped = true;
   const read = () => clamp(scrollY / (root.scrollHeight - innerHeight) * total, 0, total);
-  const go = p => { snapped = true; scrollTo({ top: p / total * (root.scrollHeight - innerHeight), behavior: calm ? 'smooth' : 'auto' }); };
-  const stops = SCENES.flatMap((s, i) => i === 5 ? cards.map((_, j) => cardAt(j)) : [i ? s.start + .05 : 0]);
+  const go = p => { snapped = true; auto = null; scrollTo({ top: p / total * (root.scrollHeight - innerHeight), behavior: calm ? 'smooth' : 'auto' }); };
+  const stops = SCENES.flatMap((s, i) => s === P ? cards.map((_, j) => cardAt(j)) : [i ? s.start + .05 : 0]);
   addEventListener('scroll', () => { const t = read(); if (t !== target) dir = Math.sign(t - target); target = t; lastMove = performance.now(); }, { passive: true });
-  for (const ev of ['wheel', 'touchmove']) addEventListener(ev, () => snapped = false, { passive: true });
+  for (const ev of ['wheel', 'touchmove']) addEventListener(ev, () => { snapped = false; auto = null; }, { passive: true });
   addEventListener('touchstart', () => touching = true, { passive: true });
   for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, () => { touching = false; lastMove = performance.now(); }, { passive: true });
+  // The button only drives the same timeline you can scroll by hand.
+  const SERVED = C.end + 1.05;
+  function brew() {
+    if (!calm) return go(SERVED);
+    if (auto) return;
+    snapped = true;
+    auto = { from: target, t: 0, len: 1.2 + 6.3 * (SERVED - target) / (SERVED - C.start) };
+  }
+  function pour(dt) {
+    if (!auto) return;
+    auto.t += dt / auto.len;
+    const p = auto.from + (SERVED - auto.from) * clamp(auto.t);
+    if (auto.t >= 1) auto = null;
+    scrollTo(0, p / total * (root.scrollHeight - innerHeight));
+  }
+  $('#brew').onclick = () => { Sound.pluck(5, .5, 12); brew(); };
   // Nobody should be left standing halfway between two scenes.
   function settle(now) {
     if (snapped || touching || now - lastMove < 170) return;
@@ -162,9 +185,13 @@
       if (q > 0 && q < 3 && f > .04 && f < .96) go(cardAt(Math.floor(q) + (dir > 0 ? f > .2 : f > .8)));
       return;
     }
-    if (target <= s.end + .002 || s.i === 9) return;
+    if (s === C && target < s.end) { // past the middle the cup pulls you in
+      if (target > s.start + s.hold * .52) dir > 0 ? brew() : go(s.start + .05);
+      return;
+    }
+    if (target <= s.end + .002 || !SCENES[s.i + 1]) return;
     const t = target - s.end, next = dir > 0 ? t > .15 : t > .85, n = SCENES[s.i + 1];
-    go(next ? (n === P ? cardAt(0) : n.start + .05) : s === P ? cardAt(3) : Math.max(s.start, s.end - .05));
+    go(next ? (n === P ? cardAt(0) : n.start + .05) : s === P ? cardAt(3) : s === C ? s.start + .05 : Math.max(s.start, s.end - .05));
   }
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -175,6 +202,7 @@
     if (!d || e.target.id === 'src') return;
     e.preventDefault();
     const n = d > 0 ? stops.find(s => s > target + .06) : stops.findLast(s => s < target - .06);
+    if (d > 0 && !auto && target >= C.start - .01 && target < C.end) return brew();
     if (n !== undefined) go(n);
   });
   $('.brand').onclick = e => { e.preventDefault(); go(0); };
@@ -240,13 +268,38 @@
     });
   }
 
+  /* ---------- espresso: k is the brew, t is the way out of the cup ---------- */
+  const machine = $('.machine'), dive = $('.dive'), flow = $('#flow'), level = $('#level'), needle = $('#needle');
+  let brewed = 0;
+  function espresso(k, t, e) {
+    const w = bench.w, h = w * .7, cx = bench.x + w * .6, cy = bench.y + h * .71;
+    const z = smooth((k - .48) / .4), sc = 1 + z * z * 4, d = clamp((k - .7) / .3);
+    const tx = (W / 2 - cx) * z, ty = (H / 2 - cy) * z + (1 - smooth(e)) * H;
+    brewed = d;
+    C.sz = C.sz0 * (1 - d); // no steam once we are in the cup
+    machine.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`;
+    machine.style.visibility = d > .9 || t > 0 ? 'hidden' : '';
+    machine.classList.toggle('busy', k > .04);
+    needle.setAttribute('transform', `rotate(${-120 + 165 * smooth((k - .05) / .12) + (k > .17 ? Math.sin(time * 23) * 2 * calm : 0)})`);
+    const fall = clamp((k - .13) / .06), fill = clamp((k - .18) / .5);
+    flow.style.transform = `translateX(${Math.sin(time * 19) * .8 * calm}px) scaleY(${fall * fall})`;
+    level.style.transform = `translateY(${(1 - fill) * 30}px) scale(${.72 + .28 * fill})`;
+    // the camera tips over the rim: a flat ellipse opens into a circle and swallows the screen
+    const w0 = w * .128 * sc, full = Math.hypot(W, H) / .56, size = w0 * Math.pow(Math.max(1, full / w0), Math.pow(d, 1.5));
+    dive.style.visibility = d > 0 ? '' : 'hidden';
+    dive.style.width = dive.style.height = size + 'px';
+    dive.style.transform = `translate(${cx + tx - size / 2}px,${cy + ty - size / 2}px) scaleY(${.25 + .75 * smooth(d * 1.5)})`;
+    dive.style.opacity = clamp(d * 7) * (1 - smooth((t - .1) / .35));
+    Sound.brew(auto && k > .05 && k < .97 ? .5 + .5 * clamp((k - .05) * 8) : 0);
+  }
+
   /* ---------- the loop ---------- */
-  let time = 0, prev = performance.now(), intro = calm ? 0 : 1, strummed = 0, slow = 0, frames = 0, key = '';
+  let time = 0, prev = performance.now(), intro = calm ? 0 : 1, strummed = 0, slow = 0, frames = 0, key = '', hud = '';
   mouse.sx = mouse.sy = 0;
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - prev) / 1000), raw = now - prev; prev = now; time += dt;
-    settle(now);
+    settle(now); pour(dt);
     const before = pos;
     pos += (target - pos) * (calm ? 1 - Math.exp(-dt * 6.5) : 1);
     if (Math.abs(target - pos) < 1e-4) pos = target;
@@ -259,11 +312,14 @@
     const near = !held && t > .5 ? n : s;
     if (near !== cur || dirty) {
       if (near !== cur) { cur = near; if (Math.abs(vel) < 9) Sound.strum(cur.chord); for (let i = 0; i < 6; i++) amp[i] = Math.max(amp[i], .07); }
-      root.style.setProperty('--hud', cur.ink); root.classList.toggle('at-hero', cur.i === 0);
+      root.classList.toggle('at-hero', cur.i === 0);
       $('meta[name=theme-color]').content = cur.bg;
       frets.forEach((b, i) => i === cur.i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
       $('#strings').classList.toggle('front', cur.i === 0);
     }
+
+    const ink = s === C && cur === C && brewed > .62 ? CREAM : cur.ink; // the controls stay readable inside the cup
+    if (ink !== hud) root.style.setProperty('--hud', hud = ink);
 
     buzz = 0;
     for (let i = 0; i < 6; i++) { amp[i] *= Math.exp(-dt * 1.9); if (amp[i] < .0008) amp[i] = 0; buzz = Math.max(buzz, amp[i] * calm); }
@@ -274,19 +330,21 @@
       c.el.classList.toggle('on', on);
       if (!on) continue;
       if (c.sway) c.rot = [calm * (Math.sin(time * .55) * c.sway * .6 + mouse.sx * c.sway), calm * (mouse.sy * .18)];
-      if (c.i === 3) c.rot = [calm * time * .16 + pos * 1.5 + mouse.sx * .9, .32 + mouse.sy * .5];
-      if (c.i === 4) c.rot = [0, 0];
-      const e = c === s ? (c.i === 0 ? intro : 1) : clamp((t - .42) / .58), x = c === s && !held ? clamp(t / .5) : 0;
+      if (c.id === 'skills') c.rot = [calm * time * .16 + pos * 1.5 + mouse.sx * .9, .32 + mouse.sy * .5];
+      if (c.id === 'crema') c.rot[1] = -.42 * calm + mouse.sy * .2;
+      const e = c === s ? (c.i === 0 ? intro : 1) : clamp((t - .42) / .58), b = c === C ? (c === s ? clamp((pos - C.start) / C.hold) : 0) : 0,
+        x = c === C && b > .42 ? clamp((b - .42) / .16) : c === s && !held ? clamp(t / .5) : 0;
       const k = [c.i, e, x, c.i === 0 && buzz ? time : 0].join();
       if (k !== c.key || dirty) { pose(c, e, x); c.key = k; }
-      if (c.i === 3) orbit(c, e === 1 ? 1 - smooth(x * 1.4) : smooth((e - .2) / .7));
-      if (c.i === 5) fly(pos - cardAt(0), Math.min(1, e * 2) * (1 - smooth(x * 1.3)));
+      if (c === C) espresso(b, c === s ? t : 0, e);
+      if (c.id === 'skills') orbit(c, e === 1 ? 1 - smooth(x * 1.4) : smooth((e - .2) / .7));
+      if (c === P) fly(pos - cardAt(0), Math.min(1, e * 2) * (1 - smooth(x * 1.3)));
       c.el.style.pointerEvents = held ? '' : 'none';
     }
 
     const gk = held ? s.i + '' : s.i + ':' + t.toFixed(4);
     if (gk !== key || dirty) { ground(s, n || s, held ? 0 : t); key = gk; }
-    run.style.transform = `scaleX(${((held ? s.i + clamp((pos - s.start) / s.hold) * .5 : s.i + .5 + t * .5) + .02) / 10})`;
+    run.style.transform = `scaleX(${((held ? s.i + clamp((pos - s.start) / s.hold) * .5 : s.i + .5 + t * .5) + .02) / SCENES.length})`;
 
     stage?.draw({
       A: intro < 1 && s.i === 0 && held ? { ...SCENES[0], i: -1 } : s, B: held || !n ? s : n,
