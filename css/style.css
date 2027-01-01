@@ -1,0 +1,229 @@
+:root {
+  --red: #e5391f; --cream: #fff3dc; --ink: #15110f;
+  --hud: var(--cream);
+  --display: "Dela Gothic One", "Arial Black", Impact, sans-serif;
+  --text: "Golos Text", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--red); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 500 17px/1.5 var(--text); color: var(--cream); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1; margin: 0; }
+p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- plain page: no JS, and print ---------- */
+html:not(.js) .scene { padding: 48px 6vw; }
+html:not(.js) :is(.bar, #neck, #pick, canvas, .anchor.full, .play, .editor, .only-js) { display: none; }
+html:not(.js) h1, html:not(.js) h2 { font-size: 48px; margin-bottom: 16px; }
+html:not(.js) .list a { display: flex; gap: 16px; }
+
+/* ---------- the stage ---------- */
+.js canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#paint { z-index: 0; }
+#strings { z-index: 1; }
+#strings.front { z-index: 3; }
+.js #stage { position: fixed; inset: 0; z-index: 2; overflow: hidden; }
+#track { width: 1px; }
+.js .scene { position: absolute; inset: 0; visibility: hidden; padding: 84px max(5vw, 20px) 92px; }
+.js .scene.on { visibility: visible; }
+.anchor { position: relative; }
+.anchor.full { position: absolute; inset: 0; pointer-events: none; }
+.w { display: inline-block; white-space: nowrap; }
+.w i { display: inline-block; font-style: normal; will-change: transform, opacity; }
+[data-b] { will-change: transform, opacity; }
+
+/* hero */
+.hero { color: var(--cream); }
+.js .hero { display: flex; flex-direction: column; justify-content: center; }
+.hero h1 > span { display: block; }
+.js .hero h1 { font-size: min(13vw, 31vh); line-height: .98; letter-spacing: -.02em; margin-left: -.05em; }
+.hero h1 > span + span { text-align: right; }
+.under { display: flex; gap: 12px 40px; align-items: baseline; flex-wrap: wrap; }
+.js .under { position: absolute; left: max(5vw, 20px); right: max(5vw, 20px); bottom: 100px; }
+.role { font: 400 clamp(20px, 2vw, 30px)/1.1 var(--display); }
+.hint { margin-left: auto; max-width: 36ch; }
+
+/* text beside a figure */
+.js .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5vw; align-items: center; }
+.js .split .anchor { align-self: stretch; }
+.js .split.flip { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.copy { display: grid; gap: 22px; }
+.copy p { max-width: 54ch; font-size: clamp(16px, 1.25vw, 20px); }
+.js .copy h2 { font-size: clamp(38px, 6vw, 104px); margin-bottom: .12em; letter-spacing: -.01em; }
+#about { color: var(--cream); }
+#guitar { color: var(--ink); }
+.js #guitar h2 { font-size: clamp(34px, 4.9vw, 88px); }
+
+/* skills */
+.skills { color: var(--cream); }
+.js .skills { display: grid; grid-template-rows: minmax(0, 1fr); }
+.skills h2, .skills .anchor { grid-area: 1 / 1; }
+.js .skills h2 { align-self: end; font-size: min(12.5vw, 30vh); letter-spacing: -.03em; margin-left: -.04em; }
+.js .skills .anchor { margin-left: 36%; }
+.js #orbit { list-style: none; margin: 0; padding: 0; position: absolute; left: 50%; top: 50%; }
+.js #orbit li { position: absolute; left: 0; top: 0; font: 400 clamp(17px, 2.3vw, 38px)/1 var(--display); white-space: nowrap; will-change: transform; }
+
+/* code */
+.code { color: var(--ink); }
+.js .code { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 6vw; align-items: center; }
+.play { display: grid; place-items: center; height: 100%; }
+.js .board { width: min(100%, 66vh); aspect-ratio: 1; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); }
+.board button { border-radius: 12px; }
+.board button:not(:disabled):hover { background: #15110f1a; }
+.board button:disabled { cursor: default; }
+.board svg { width: 62%; display: block; margin: auto; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 15; stroke-linecap: round; }
+.board svg path { stroke-dasharray: 260; animation: draw .45s ease-out both; }
+.board svg path + path { animation-delay: .15s; }
+.board .o { stroke: var(--red); }
+.board.over button:not(.win) { opacity: .35; }
+@keyframes draw { from { stroke-dashoffset: 260; } }
+.js .code h2 { font-size: clamp(38px, 5vw, 84px); margin: 0; }
+.js .code .copy { gap: clamp(10px, 1.8vh, 20px); }
+.editor { background: var(--ink); color: var(--cream); border-radius: 14px; overflow: hidden; }
+#src { margin: 0; padding: 16px 18px; font: 400 clamp(11px, 1.62vh, 14px)/1.45 var(--mono); overflow: auto; max-height: 54vh; position: relative; }
+#src span { display: block; margin: 0 -18px; padding: 0 18px; min-height: 1.45em; }
+#src .hit { background: var(--red); font-weight: 700; }
+.verdict { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; align-items: center; padding: 4px 18px; border-top: 1px solid #fff3dc33; font: 700 14px/1.4 var(--mono); }
+.verdict button { min-height: 44px; font: 700 15px var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.link { font-weight: 700; text-underline-offset: 4px; justify-self: start; padding: 6px 0; }
+
+/* projects: you fly through them */
+.projects { color: var(--cream); perspective: 1000px; }
+.js .projects h2 { font-size: clamp(30px, 3.6vw, 60px); }
+.js .card { position: absolute; left: 50%; top: 52%; width: min(86vw, 128vh, 1320px); margin-left: calc(min(86vw, 128vh, 1320px) / -2); display: grid; grid-template-columns: 1.75fr 1fr; align-items: end; will-change: transform, opacity; }
+.card img { width: 100%; height: auto; display: block; border-radius: 14px; }
+.card > div { display: grid; gap: 14px; padding: 0 0 6% 28px; }
+.js .card h3 { font-size: clamp(32px, 4.7vw, 82px); margin-left: -2.2em; position: relative; overflow-wrap: normal; text-shadow: 0 0 1px var(--ink), 0 3px 26px #15110fcc; }
+.js .card:nth-of-type(even) { grid-template-columns: 1fr 1.75fr; }
+.js .card:nth-of-type(even) img { order: 2; }
+.js .card:nth-of-type(even) > div { padding: 0 28px 6% 0; }
+.js .card:nth-of-type(even) h3 { margin: 0 -2.2em 0 0; }
+.card nav { display: flex; gap: 10px; flex-wrap: wrap; }
+.card nav a { padding: 11px 20px; border-radius: 99px; font-weight: 700; text-decoration: none; background: var(--cream); color: var(--ink); }
+.card nav a:hover { background: var(--red); color: var(--cream); }
+
+/* years */
+.js .year { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 2vh; }
+.js .year .copy { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
+.js .year h2 { font-size: clamp(32px, 4.3vw, 76px); margin: 0; }
+.year p b, .year p span { display: block; }
+#education, #college { color: var(--ink); }
+
+/* languages */
+.langs { color: var(--cream); }
+.js .langs { display: grid; grid-template-rows: 1fr 1fr; }
+.js .langs .anchor { inset: 84px 0 92px; }
+.row { position: relative; display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; justify-content: space-between; gap: 0 32px; }
+.js .row h3 { font-size: min(11.5vw, 24vh); letter-spacing: -.02em; }
+.row p { font-size: clamp(17px, 1.6vw, 24px); }
+.js .row p { position: absolute; left: 0; bottom: 0; }
+
+/* contacts */
+.contacts { color: var(--cream); }
+.js .contacts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4vw; }
+.js .contacts h2 { font-size: clamp(38px, 5.4vw, 96px); align-self: end; }
+.list { position: relative; }
+.js .list { display: grid; grid-template-rows: repeat(6, 1fr); }
+.js .list a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-decoration: none; }
+.js .list b { font: 400 clamp(22px, min(3.2vw, 5.6vh), 54px)/1 var(--display); transition: translate .25s; }
+.js .list a:hover b { translate: 18px 0; }
+.list span { font-size: clamp(14px, 1.3vw, 19px); }
+
+/* ---------- controls ---------- */
+.bar { position: fixed; z-index: 5; inset: 0 0 auto; padding: 16px max(5vw, 20px); display: flex; justify-content: space-between; align-items: center; color: var(--hud); transition: color .3s; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.brand { font: 400 16px var(--display); text-decoration: none; padding: 12px 0; transition: opacity .3s; }
+.at-hero .brand { opacity: 0; pointer-events: none; }
+.tools { display: flex; gap: 22px; align-items: center; }
+#sound { display: flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 700; }
+#sound svg { width: 24px; fill: currentColor; stroke: currentColor; stroke-linejoin: round; stroke-width: 1.5; }
+#sound .w { fill: none; stroke-width: 2.2; stroke-linecap: round; opacity: .25; }
+#sound[aria-pressed=true] .w { opacity: 1; }
+.lang button { min-width: 40px; min-height: 44px; font-weight: 700; opacity: .55; }
+.lang button[aria-pressed=true] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 3px; }
+
+/* the neck: every fret is a section */
+#neck { position: fixed; z-index: 5; left: max(5vw, 20px); right: max(5vw, 20px); bottom: 14px; height: 52px; display: flex; color: var(--hud); transition: color .3s; }
+#neck::before, #neck .run { content: ""; position: absolute; left: 0; right: 0; bottom: 14px; height: 2px; background: currentColor; opacity: .35; }
+#neck .run { opacity: 1; height: 4px; bottom: 13px; transform-origin: 0 50%; transform: scaleX(0); }
+#neck button { flex: 1; position: relative; text-align: left; font-weight: 700; font-size: 14px; padding: 0 0 18px 10px; }
+#neck button::before { content: ""; position: absolute; left: 0; bottom: 6px; height: 18px; width: 3px; border-radius: 2px; background: currentColor; transition: height .25s; }
+#neck button span { opacity: 0; transition: opacity .2s; white-space: nowrap; }
+#neck button:is(:hover, :focus-visible, [aria-current]) span { opacity: 1; }
+#neck button[aria-current]::before { height: 34px; }
+
+#pick { position: fixed; z-index: 6; left: -24px; top: -6px; width: 40px; pointer-events: none; opacity: 0; transition: opacity .25s; }
+#pick svg { display: block; fill: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .at-hero.picking #pick { opacity: 1; }
+  .at-hero.picking .hero { cursor: none; }
+}
+
+/* ---------- phones and narrow panes ---------- */
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .js .scene { padding: 72px 20px 74px; }
+  .js .hero h1 { font-size: 14.4vw; }
+  .under { flex-direction: column; gap: 6px; }
+  .js .under { left: 20px; right: 20px; bottom: 76px; }
+  .hint { margin: 8px 0 0; }
+  .js .split, .js .split.flip { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 16px; }
+  .js .split .anchor { order: -1; }
+  .copy { gap: 12px; }
+  .copy p { font-size: 16px; line-height: 1.42; }
+  .js .copy h2, .js #guitar h2 { font-size: clamp(32px, 9.4vw, 64px); }
+  .js .skills h2 { align-self: start; font-size: 15vw; }
+  .js .skills .anchor { margin: 15vw 0 0; }
+  .js .code { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 14px; align-items: start; }
+  .play { height: auto; }
+  .js .board { width: min(64vw, 34vh); }
+  .js .code h2 { font-size: 34px; }
+  .js .code .copy { gap: 8px; }
+  #src { max-height: 25vh; font-size: 12px; padding: 10px 18px; }
+  .js .card, .js .card:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); width: min(calc(100vw - 40px), 80vh); margin-left: calc(min(100vw - 40px, 80vh) / -2); }
+  .js .card:nth-of-type(even) img { order: 0; }
+  .js .card > div, .js .card:nth-of-type(even) > div { padding: 0; gap: 10px; }
+  .js .card h3, .js .card:nth-of-type(even) h3 { margin: -.45em 0 0 12px; font-size: clamp(34px, 10vw, 72px); }
+  .js .year .copy { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .js .year h2 { font-size: min(7.4vw, 56px); }
+  .row { align-content: center; }
+  .js .row h3 { font-size: 12.6vw; width: 100%; margin-bottom: .2em; }
+  .js .langs .anchor { inset: 72px 0 74px; }
+  .js .contacts { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); gap: 8px; }
+  .js .contacts h2 { font-size: 11vw; }
+  #neck button span { display: none; }
+  #neck { height: 44px; bottom: 8px; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .js .scene { padding: 56px 5vw 56px; }
+  .copy { gap: 8px; } .copy p { font-size: 15px; line-height: 1.35; }
+  .js .copy h2, .js #guitar h2 { font-size: 30px; }
+  #src { max-height: 26vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board svg path { animation: none; }
+  * { transition: none !important; }
+}
+
+/* ---------- Cmd+P gives an ordinary one-column CV ---------- */
+@media print {
+  html, body { background: #fff; }
+  .bar, #neck, #pick, #track, canvas, .anchor.full, .play, .editor, .only-js, .link { display: none !important; }
+  .js #stage, .js .scene { position: static !important; display: block !important; visibility: visible !important; overflow: visible; color: #000 !important; }
+  .js .scene { padding: 10px 0 !important; break-inside: avoid; }
+  .js .scene:not(#skills) > .anchor, .js .scene .split .anchor { display: none; }
+  .js .scene * { transform: none !important; opacity: 1 !important; position: static !important; visibility: visible !important; text-shadow: none !important; margin-left: 0 !important; }
+  .js .scene :is(h1, h2, h3) { font-size: 20px !important; text-align: left !important; }
+  .js .scene h1 { font-size: 32px !important; }
+  .js .scene .sr { display: none; } .hero h1 > span + span { text-align: left; }
+  .js .scene :is(.anchor, #orbit, .under, .copy) { display: block !important; margin: 0 !important; }
+  .js .scene > .anchor:not(:has(#orbit)), .js .scene .list > .anchor { display: none !important; }
+  .js .scene :is(.list b) { font-size: 15px; margin-right: 12px; }
+  .js #orbit li { display: inline-block; margin-right: 14px; font-size: 13px; }
+  .js .card { display: block !important; width: auto; margin: 8px 0 !important; } .card img { display: none; }
+  .js .card > div { padding: 0 !important; gap: 2px; } .card nav a { padding: 0; background: none; text-decoration: underline; }
+  .js .list a, .js .list { display: block; }
+}
